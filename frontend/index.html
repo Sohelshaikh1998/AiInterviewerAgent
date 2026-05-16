@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AI Automated Interviewer Interface</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+
+<body class="bg-slate-950 text-slate-50 min-h-screen p-4 md:p-8 font-sans antialiased selection:bg-indigo-500/30">
+    <div class="max-w-6xl mx-auto space-y-6">
+
+        <header class="text-center py-6 border-b border-slate-800/50">
+            <h1 class="text-3xl font-extrabold tracking-tight text-white mb-2">AI Interviewer</h1>
+            <p class="text-slate-400">Practice your presentation and get real-time feedback.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <div class="lg:col-span-7 flex flex-col gap-6">
+
+                <div
+                    class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl relative flex flex-col">
+                    <div class="absolute top-4 left-4 z-30 flex gap-2">
+                        <span
+                            class="bg-black/50 backdrop-blur text-white text-xs px-3 py-1.5 rounded-full border border-white/10 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> Live
+                        </span>
+                    </div>
+
+                    <div class="relative aspect-video bg-black flex items-center justify-center">
+                        <video id="displayFeed" autoplay muted playsinline
+                            class="w-full h-full object-cover z-10 relative"></video>
+                        <div id="videoPlaceholder"
+                            class="absolute inset-0 flex flex-col items-center justify-center text-slate-500 bg-slate-950/80 backdrop-blur-sm z-20 transition-opacity duration-500">
+                            <svg class="w-16 h-16 mb-4 opacity-50" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z">
+                                </path>
+                            </svg>
+                            <p class="text-lg font-medium text-slate-300">Camera Off</p>
+                            <p class="text-sm mt-1">Please connect to start the interview</p>
+                        </div>
+                    </div>
+
+                    <div class="p-6 bg-slate-900 border-t border-slate-800 flex justify-center">
+                        <button id="captureBtn"
+                            class="bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-4 rounded-full text-lg font-bold transition-all shadow-[0_0_20px_rgba(79,70,229,0.4)] hover:shadow-[0_0_30px_rgba(79,70,229,0.6)] hover:-translate-y-0.5 flex items-center justify-center gap-3 w-full sm:w-auto">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z">
+                                </path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Start Interview
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-white flex items-center gap-2">Interview Feedback</h2>
+                            <p class="text-sm text-slate-400 mt-1">Get your final evaluation report after you finish.
+                            </p>
+                        </div>
+                        <button id="triggerGradingBtn"
+                            class="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition-all shadow-lg shadow-emerald-900/20 flex items-center gap-2">
+                            Finish & Get Report
+                        </button>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                        <pre id="reportSection"
+                            class="text-sm font-mono text-slate-300 whitespace-pre-wrap break-words min-h-[60px] max-h-[300px] overflow-y-auto">Click "Finish & Get Report" when you are done presenting.</pre>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col gap-6 h-[800px] max-h-[80vh]">
+                <div
+                    class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl flex-1 flex flex-col overflow-hidden">
+
+                    <div class="p-4 border-b border-slate-800 bg-slate-900/50 flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/30">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-white">AI Interviewer</h2>
+                            <p class="text-xs text-indigo-400">Listening to your presentation...</p>
+                        </div>
+                    </div>
+
+                    <div id="dialogueContainer"
+                        class="flex-1 bg-slate-950 p-6 overflow-y-auto space-y-4 text-sm scroll-smooth">
+                        <div class="text-center text-slate-500 text-xs my-4">
+                            System is ready. Connect your camera to begin.
+                        </div>
+                    </div>
+
+                    <div class="p-4 border-t border-slate-800 bg-slate-900">
+                        <p class="text-xs text-slate-400 mb-2 text-center">Speak naturally, or type below if needed.</p>
+                        <div class="flex gap-2">
+                            <input id="keyboardFallback" type="text" placeholder="Type a response..."
+                                class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-slate-200 transition-all" />
+                            <button id="dispatchManualBtn"
+                                class="bg-indigo-600 hover:bg-indigo-500 text-white p-3 rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center aspect-square">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <details class="group border border-slate-800 bg-slate-900/50 rounded-xl overflow-hidden mt-8">
+            <summary
+                class="cursor-pointer p-4 text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center justify-between hover:bg-slate-800/50 transition-colors">
+                <span class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                        </path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    System Diagnostics (OCR & STT)
+                </span>
+                <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </summary>
+
+            <div class="p-4 border-t border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+                    <div class="text-[10px] font-bold text-slate-500 uppercase mb-2">Live OCR Context</div>
+                    <p id="ocrViewport" class="text-slate-400 text-xs font-mono h-20 overflow-y-auto">Awaiting camera
+                        feed...</p>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+                    <div class="text-[10px] font-bold text-slate-500 uppercase mb-2">Live Speech Transcription</div>
+                    <p id="sttViewport" class="text-slate-400 text-xs font-mono h-20 overflow-y-auto">Awaiting
+                        microphone feed...</p>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <canvas id="frameCanvas" class="hidden"></canvas>
+
+    <script>
+        const video = document.getElementById('displayFeed');
+        const canvas = document.getElementById('frameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let appState = { messages: [], questionCount: 0, currentOcr: "", currentStt: "" };
+
+        document.getElementById('captureBtn').addEventListener('click', async () => {
+            try {
+                const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+                video.srcObject = stream;
+                initNativeSTT();
+                setInterval(captureAndExtractOCR, 5000);
+
+                document.getElementById('videoPlaceholder').style.opacity = '0';
+                setTimeout(() => document.getElementById('videoPlaceholder').style.display = 'none', 500);
+
+                const btn = document.getElementById('captureBtn');
+                btn.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> System Connected`;
+                btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-500', 'shadow-[0_0_20px_rgba(79,70,229,0.4)]', 'hover:shadow-[0_0_30px_rgba(79,70,229,0.6)]');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500', 'shadow-[0_0_20px_rgba(16,185,129,0.4)]');
+
+                submitTurnToGraph("");
+            } catch (err) {
+                alert("Capture configuration error: " + err.message);
+            }
+        });
+
+        async function captureAndExtractOCR() {
+            if (video.paused || video.ended || !video.srcObject) return;
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const imageBlob = canvas.toDataURL('image/jpeg', 0.75);
+            Tesseract.recognize(imageBlob, 'eng').then(({ data: { text } }) => {
+                const clean = text.replace(/\s+/g, ' ').trim();
+                if (clean.length > 5) {
+                    appState.currentOcr = clean;
+                    document.getElementById('ocrViewport').innerText = clean.substring(0, 180) + "...";
+                }
+            });
+        }
+
+        function initNativeSTT() {
+            const SpeechEngine = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechEngine) {
+                document.getElementById('sttViewport').innerText = "Speech Recognition API not supported in this browser.";
+                return;
+            }
+            const recognizer = new SpeechEngine();
+            recognizer.continuous = true;
+            recognizer.interimResults = false;
+            recognizer.lang = 'en-US';
+
+            recognizer.onresult = (event) => {
+                const result = event.results[event.results.length - 1][0].transcript;
+                document.getElementById('sttViewport').innerText = result;
+                postMessageToContainer("Student", result);
+                submitTurnToGraph(result);
+            };
+
+            recognizer.onerror = (event) => {
+                console.error("Speech recognition error:", event.error);
+                document.getElementById('sttViewport').innerText = "STT Error: " + event.error;
+            };
+
+            recognizer.onend = () => {
+                setTimeout(() => {
+                    try { recognizer.start(); } catch (e) { }
+                }, 1000);
+            };
+
+            try { recognizer.start(); } catch (e) { }
+        }
+
+        async function submitTurnToGraph(studentInput) {
+            if (studentInput) {
+                appState.messages.push({ role: "user", content: studentInput });
+            }
+
+            // Fixed: Removed markdown formatting from fetch URL
+            const response = await fetch('http://127.0.0.1:8000/api/interview/next', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    messages: appState.messages,
+                    ocr_context: appState.currentOcr,
+                    student_response: studentInput || "Hello, I am ready to begin my project presentation.",
+                    question_count: appState.questionCount
+                })
+            });
+
+            const data = await response.json();
+            appState.questionCount = data.question_count;
+            appState.messages.push({ role: "assistant", content: data.ai_question });
+
+            postMessageToContainer("AI Interviewer", data.ai_question);
+            triggerNativeTTS(data.ai_question);
+        }
+
+        function triggerNativeTTS(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+            }
+        }
+
+        function postMessageToContainer(role, text) {
+            const container = document.getElementById('dialogueContainer');
+            const el = document.createElement('div');
+
+            // Added styling to format the chat bubbles nicely
+            if (role === 'AI Interviewer') {
+                el.innerHTML = `<div class="bg-slate-800/80 border border-slate-700 p-3 rounded-lg rounded-tl-none max-w-[90%]"><span class="text-indigo-400 font-bold block mb-1 text-xs uppercase tracking-wider">${role}</span><span class="text-slate-200">${text}</span></div>`;
+            } else if (role === 'Student') {
+                el.className = "flex justify-end";
+                el.innerHTML = `<div class="bg-indigo-600/30 border border-indigo-500/30 p-3 rounded-lg rounded-tr-none max-w-[90%]"><span class="text-indigo-300 font-bold block mb-1 text-xs uppercase tracking-wider text-right">${role}</span><span class="text-slate-200">${text}</span></div>`;
+            } else {
+                el.innerHTML = `<div class="text-yellow-500 italic text-xs text-center my-2">${text}</div>`;
+            }
+
+            container.appendChild(el);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function handleManualSubmit() {
+            const input = document.getElementById('keyboardFallback');
+            if (!input.value.trim()) return;
+            postMessageToContainer("Student", input.value);
+            submitTurnToGraph(input.value);
+            input.value = "";
+        }
+
+        document.getElementById('dispatchManualBtn').addEventListener('click', handleManualSubmit);
+
+        // UX Enhancement: Allow pressing "Enter" to send text
+        document.getElementById('keyboardFallback').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                handleManualSubmit();
+            }
+        });
+
+        document.getElementById('triggerGradingBtn').addEventListener('click', async () => {
+            document.getElementById('reportSection').innerText = "Compiling performance scoreboards directly from local model instances...";
+
+            // Fixed: Removed markdown formatting from fetch URL
+            const response = await fetch('http://127.0.0.1:8000/api/interview/evaluate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    messages: appState.messages,
+                    ocr_context: appState.currentOcr,
+                    student_response: "",
+                    question_count: appState.questionCount
+                })
+            });
+            const data = await response.json();
+            document.getElementById('reportSection').innerText = data.report;
+        });
+    </script>
+</body>
+
+</html>
